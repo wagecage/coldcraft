@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColdCraft - AI Cold Email Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0d0d1f 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            color: #a0aec0;
+            font-size: 1.2rem;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.4);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+            color: #667eea;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: #e2e8f0;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            color: #a0aec0;
+            margin-bottom: 0.5rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #1a1a3e;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 0.5rem;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-area {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #outputContainer {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #outputText {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #e2e8f0;
+            min-height: 250px;
+            overflow-y: auto;
+        }
+
+        .placeholder-text {
+            color: #4a5568;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #e2e8f0;
+        }
+
+        .feature p {
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: #4a5568;
+            font-size: 0.875rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s ease-in-out infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #48bb78;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🧊 ColdCraft</div>
+            <p class="tagline">AI-Powered Cold Email Generator</p>
+            <div class="hero-badge">✨ Generate converting emails in seconds</div>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>📝 Email Details</h2>
+                <form id="emailForm">
+                    <div class="form-group">
+                        <label for="recipientName">Recipient Name</label>
+                        <input type="text" id="recipientName" placeholder="e.g., Sarah Johnson">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipientCompany">Recipient Company</label>
+                        <input type="text" id="recipientCompany" placeholder="e.g., Acme Corp">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipientRole">Recipient Role</label>
+                        <input type="text" id="recipientRole" placeholder="e.g., VP of Marketing">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="yourProduct">Your Product/Service</label>
+                        <input type="text" id="yourProduct" placeholder="e.g., AI analytics platform">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="valueProposition">Key Value Proposition</label>
+                        <textarea id="valueProposition" placeholder="e.g., We help marketing teams increase ROI by 40% through AI-driven insights"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tone">Email Tone</label>
+                        <select id="tone">
+                            <option value="professional">Professional</option>
+                            <option value="friendly">Friendly & Casual</option>
+                            <option value="direct">Direct & Concise</option>
+                            <option value="consultative">Consultative</option>
+                            <option value="urgent">Urgency-Driven</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emailType">Email Type</label>
+                        <select id="emailType">
+                            <option value="initial">Initial Outreach</option>
+                            <option value="followup1">Follow-up #1 (3 days)</option>
+                            <option value="followup2">Follow-up #2 (1 week)</option>
+                            <option value="breakup">Break-up Email</option>
+                            <option value="referral">Referral Request</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn" id="generateBtn">
+                        Generate Cold Email
+                    </button>
+                </form>
+            </div>
+
+            <div class="card output-area">
+                <h2>📧 Generated Email</h2>
+                <div id="outputContainer">
+                    <div id="outputText">
+                        <span class="placeholder-text">Your AI-generated cold email will appear here...
+
+Fill in the form and click "Generate" to create a personalized, high-converting email.</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" id="copyBtn" disabled>📋 Copy</button>
+                        <button class="action-btn" id="downloadBtn" disabled>📥 Download</button>
+                        <button class="action-btn" id="regenerateBtn" disabled>🔄 Regenerate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <h3>Personalized</h3>
+                <p>Every email tailored to your specific prospect and their pain points</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant</h3>
+                <p>Generate professional emails in seconds, not hours</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📈</div>
+                <h3>Converting</h3>
+                <p>Based on proven cold email frameworks that get responses</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built with 🧊 by ColdCraft | AI-Powered Outreach</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        // Cold email templates and generation logic
+        const emailTemplates = {
+            initial: {
+                professional: `Subject: Quick question about {company}'s {topic}
+
+Hi {name},
+
+I noticed {company} has been {observation}. As someone in {role}, you're likely focused on {pain_point}.
+
+At {product}, we help teams like yours {value_prop}. Our clients typically see {results}.
+
+Would you be open to a brief 15-minute call this week to explore if there's a fit?
+
+Best regards,
+[Your Name]`,
+
+                friendly: `Subject: {name}, quick thought for {company}
+
+Hey {name}! 👋
+
+I was checking out what {company} is doing and had to reach out.
+
+I work with {role}s who are trying to {pain_point}, and we've found a way to {value_prop}.
+
+No sales pitch here - just curious if this is even on your radar right now?
+
+Cheers,
+[Your Name]`,
+
+                direct: `Subject: {value_prop_short} for {company}
+
+{name},
+
+{product} helps {role}s {value_prop}.
+
+Results: {results}
+
+Worth a 10-minute chat?
+
+[Your Name]`,
+
+                consultative: `Subject: Thoughts on {company}'s approach to {topic}
+
+Hi {name},
+
+I've been researching {company}'s strategy around {topic}, and I noticed an interesting pattern.
+
+Many {role}s I work with face similar challenges around {pain_point}. What's been particularly effective is {value_prop}.
+
+I put together a few ideas specific to {company}. Would you be interested in a quick discussion?
+
+Best,
+[Your Name]`,
+
+                urgent: `Subject: {name}, time-sensitive opportunity for {company}
+
+Hi {name},
+
+Quick heads up - we're seeing {role}s at companies like {company} achieve {results} right now using {product}.
+
+The window for {opportunity} is closing {timeframe}.
+
+Do you have 10 minutes this week to see if this makes sense for {company}?
+
+[Your Name]`
+            },
+
+            followup1: {
+                professional: `Subject: Re: Following up on {product}
+
+Hi {name},
+
+I wanted to follow up on my previous email about {value_prop_short}.
+
+I understand you're busy, but I believe there could be real value for {company} here.
+
+Would a different time work better for a brief call?
+
+Best,
+[Your Name]`,
+
+                friendly: `Subject: Re: Bumping this up ⬆️
+
+Hey {name}!
+
+Just floating this back to the top of your inbox.
+
+I know {role}s are slammed, but {value_prop_short} might be worth 10 minutes.
+
+What do you think?
+
+[Your Name]`,
+
+                direct: `Subject: Re: {value_prop_short}
+
+{name},
+
+Following up. Worth a quick call?
+
+[Your Name]`,
+
+                consultative: `Subject: Re: Additional thoughts for {company}
+
+Hi {name},
+
+Since my last email, I came across a case study that reminded me of {company}'s situation.
+
+A similar {role} was dealing with {pain_point} and saw {results} after implementing our approach.
+
+Happy to share the details if helpful.
+
+Best,
+[Your Name]`,
+
+                urgent: `Subject: Re: Quick update for {name}
+
+Hi {name},
+
+Just wanted to make sure this didn't get buried.
+
+{results} - that's what we're seeing for {role}s this quarter.
+
+Last chance to connect this week?
+
+[Your Name]`
+            },
+
+            followup2: {
+                professional: `Subject: Re: One more try, {name}
+
+Hi {name},
+
+I've reached out a couple of times about {value_prop_short}. I don't want to be a pest, but I do believe there's genuine value here for {company}.
+
+If now isn't the right time, I completely understand. Would it be helpful if I followed up in a few months instead?
+
+Best regards,
+[Your Name]`,
+
+                friendly: `Subject: Re: Am I barking up the wrong tree? 🌳
+
+Hey {name},
+
+I've sent a few messages your way. Totally get it if you're swamped or this isn't a priority right now.
+
+Just give me a thumbs up or down and I'll adjust accordingly:
+👍 = Let's chat
+👎 = Wrong timing
+
+Either way, no hard feelings!
+
+[Your Name]`,
+
+                direct: `Subject: Re: Yes or no?
+
+{name},
+
+Quick yes/no question: Is {value_prop_short} a priority for {company} right now?
+
+If not, I'll stop reaching out.
+
+[Your Name]`,
+
+                consultative: `Subject: Re: Closing the loop, {name}
+
+Hi {name},
+
+I wanted to reach out one more time before I close out my notes on {company}.
+
+If {pain_point} isn't a focus right now, I understand. But if it ever becomes one, I'd love to be a resource.
+
+Feel free to reach out whenever it makes sense.
+
+Best,
+[Your Name]`,
+
+                urgent: `Subject: Re: Final follow-up, {name}
+
+Hi {name},
+
+This will be my last email.
+
+{results} is still on the table for {company}, but I don't want to keep bothering you.
+
+If you're interested, just reply. Otherwise, best of luck with everything at {company}.
+
+[Your Name]`
+            },
+
+            breakup: {
+                professional: `Subject: Closing your file, {name}
+
+Hi {name},
+
+I've tried to connect a few times about {value_prop_short}. Since I haven't heard back, I'll assume the timing isn't right.
+
+I'm going to close your file for now, but please don't hesitate to reach out if {pain_point} becomes a priority in the future.
+
+Wishing you and {company} continued success.
+
+Best regards,
+[Your Name]`,
+
+                friendly: `Subject: 👋 No worries, {name}!
+
+Hey {name},
+
+I've reached out a few times but haven't heard back. Totally cool - I get it!
+
+I'll stop filling up your inbox, but if {value_prop_short} ever becomes relevant for {company}, you know where to find me.
+
+Take care!
+[Your Name]`,
+
+                direct: `Subject: Moving on
+
+{name},
+
+No response = not interested. Got it.
+
+If that changes, I'm here.
+
+[Your Name]`,
+
+                consultative: `Subject: Closing thoughts for {company}
+
+Hi {name},
+
+It seems like now isn't the right time to explore {value_prop_short}. No problem at all.
+
+I'll check back in a few months to see if circumstances have changed. In the meantime, if you ever want to discuss {topic}, my door is always open.
+
+Best of luck with everything.
+
+Best,
+[Your Name]`,
+
+                urgent: `Subject: Last message from me
+
+{name},
+
+I've reached out several times about {results} for {company}. I'll take your silence as a "not now."
+
+If things change, you have my email. Otherwise, best of luck!
+
+[Your Name]`
+            },
+
+            referral: {
+                professional: `Subject: Quick favor, {name}?
+
+Hi {name},
+
+I've been trying to connect with the right person at {company} about {value_prop_short}.
+
+Would you be able to point me in the right direction? I'm specifically looking for whoever handles {pain_point}.
+
+I'd really appreciate any guidance you can offer.
+
+Best regards,
+[Your Name]`,
+
+                friendly: `Subject: Need your help, {name}! 🙏
+
+Hey {name}!
+
+I'm trying to reach the right person at {company} who deals with {pain_point}.
+
+Any chance you could point me in the right direction? Would really appreciate it!
+
+Thanks!
+[Your Name]`,
+
+                direct: `Subject: Who handles {topic} at {company}?
+
+{name},
+
+Can you connect me with whoever manages {pain_point} at {company}?
+
+Thanks,
+[Your Name]`,
+
+                consultative: `Subject: Seeking your advice, {name}
+
+Hi {name},
+
+I'm working on some ideas around {value_prop_short} that I believe could help {company}.
+
+I'm not sure who the right person to speak with would be. Based on your experience there, who would you recommend I reach out to regarding {pain_point}?
+
+Any guidance would be greatly appreciated.
+
+Best,
+[Your Name]`,
+
+                urgent: `Subject: Quick question, {name}
+
+Hi {name},
+
+I'm working on something that could help {company} with {pain_point}, but I'm not sure I'm reaching the right person.
+
+Could you quickly point me to whoever handles this? Would really appreciate it.
+
+Thanks,
+[Your Name]`
+            }
+        };
+
+        function generateEmail(data) {
+            const template = emailTemplates[data.emailType]?.[data.tone] || emailTemplates.initial.professional;
+
+            // Extract key info
+            const valuePropShort = data.valueProposition.split('.')[0] || data.valueProposition.substring(0, 50);
+
+            // Infer pain points and topics from context
+            const painPoints = {
+                'VP of Marketing': 'driving ROI and campaign performance',
+                'VP of Sales': 'hitting targets and pipeline growth',
+                'CTO': 'technical scalability and efficiency',
+                'CEO': 'growth and strategic initiatives',
+                'Head of Product': 'user engagement and feature adoption',
+                'default': 'improving results and efficiency'
+            };
+
+            const painPoint = painPoints[data.recipientRole] || painPoints.default;
+
+            // Generate email with replacements
+            let email = template
+                .replace(/{name}/g, data.recipientName || '[Name]')
+                .replace(/{company}/g, data.recipientCompany || '[Company]')
+                .replace(/{role}/g, data.recipientRole || '[Role]')
+                .replace(/{product}/g, data.yourProduct || '[Your Product]')
+                .replace(/{value_prop}/g, data.valueProposition || '[Your Value Proposition]')
+                .replace(/{value_prop_short}/g, valuePropShort)
+                .replace(/{pain_point}/g, painPoint)
+                .replace(/{topic}/g, data.yourProduct.split(' ')[0] || 'growth')
+                .replace(/{observation}/g, 'making impressive strides in your industry')
+                .replace(/{results}/g, '30-50% improvement in key metrics')
+                .replace(/{opportunity}/g, 'this quarter\'s implementation window')
+                .replace(/{timeframe}/g, 'in the next few weeks');
+
+            return email;
+        }
+
+        // Form handling
+        const form = document.getElementById('emailForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const outputText = document.getElementById('outputText');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const toast = document.getElementById('toast');
+
+        let lastFormData = null;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                recipientName: document.getElementById('recipientName').value,
+                recipientCompany: document.getElementById('recipientCompany').value,
+                recipientRole: document.getElementById('recipientRole').value,
+                yourProduct: document.getElementById('yourProduct').value,
+                valueProposition: document.getElementById('valueProposition').value,
+                tone: document.getElementById('tone').value,
+                emailType: document.getElementById('emailType').value
+            };
+
+            lastFormData = formData;
+
+            // Show loading state
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="loading"></span>Generating...';
+
+            // Simulate AI processing delay for effect
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            // Generate the email
+            const email = generateEmail(formData);
+
+            // Display with typing effect
+            outputText.innerHTML = '';
+            let i = 0;
+            const typeWriter = () => {
+                if (i < email.length) {
+                    outputText.innerHTML += email.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 5);
+                } else {
+                    // Enable action buttons
+                    copyBtn.disabled = false;
+                    downloadBtn.disabled = false;
+                    regenerateBtn.disabled = false;
+                }
+            };
+            typeWriter();
+
+            // Reset button
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = 'Generate Cold Email';
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(outputText.innerText);
+            showToast('Copied to clipboard!');
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const blob = new Blob([outputText.innerText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cold-email-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Email downloaded!');
+        });
+
+        regenerateBtn.addEventListener('click', () => {
+            if (lastFormData) {
+                const email = generateEmail(lastFormData);
+                outputText.innerText = email;
+                showToast('Email regenerated!');
+            }
+        });
+
+        function showToast(message) {
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+</html>
